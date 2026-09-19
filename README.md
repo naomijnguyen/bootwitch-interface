@@ -25,7 +25,7 @@ Open the local URL printed by Vite. No account, API key, passphrase, Worker, or 
 
 The selected components retain some media hooks from the full portfolio; the sample exercises document links and SVG images. No private portfolio content or branded artwork is included.
 
-## Dependencies
+## Tech stack
 
 The app uses a small React stack. `npm ci` installs the versions recorded in `package-lock.json`; no global CLI installation is needed.
 
@@ -54,7 +54,7 @@ A proposed follow-up PR can introduce an optional Worker-backed assistant with a
 
 ## Credits
 
-Project direction and iteration: Jennifer Naomi Nguyen. Developed with AI-assisted coding, including Codex and Claude in the original portfolio; Codex helped prepare this neutral edition.
+Since 2025, I’ve been making software in active collaboration with AI coding systems across providers, and I want to do more of it. I built the original Bootwitch portfolio with Claude and Claude Code from Anthropic and Codex from OpenAI; Codex also collaborated with me on this public interface edition.
 
 The deployed portfolio is at [naomijnguyen.com](https://www.naomijnguyen.com/). Its content, assistant configuration, personal artwork, and private documents are maintained separately.
 
