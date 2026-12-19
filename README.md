@@ -48,9 +48,11 @@ npm test
 npm run build
 ```
 
-## Next stage
+## Backend
 
-A proposed follow-up PR can introduce an optional Worker-backed assistant with a generic prompt, sample context, authorization, request limits, and tests. That integration is not included or represented as complete here. See [the progression plan](docs/PROGRESSION.md).
+This repo is the frontend. The backend lives in [Cloudflare Worker Assistant](https://github.com/naomijnguyen/cloudflare-worker-assistant): a Cloudflare Worker API with passphrase sessions, rate limits, keyword retrieval over the same sample documents, and optional model answers.
+
+The two are not wired together yet. This interface still runs entirely in the browser, and its terminal does not call the assistant API. Connecting them is the next stage; see [the progression plan](docs/PROGRESSION.md).
 
 ## Credits
 
