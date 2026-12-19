@@ -7,6 +7,7 @@ import { visit } from "unist-util-visit";
 import type { Root } from "mdast";
 import { getCategoryName, type PortfolioPage } from "@/services/documents";
 import { resolveDocumentLink } from "@/lib/document-links";
+import { safeDecode } from "@/lib/document-routing";
 import media from "@/data/project-media.json";
 
 type Diagram = { src: string; source: string; alt: string };
@@ -43,7 +44,7 @@ export function SpellbookReader({ page, onSelectDocument }: {
     const article = articleRef.current;
     if (!article) return;
     article.scrollTop = 0;
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const id = safeDecode(window.location.hash.slice(1));
     const target = id ? document.getElementById(id) : null;
     if (target && article.contains(target)) article.scrollTop = target.offsetTop - article.offsetTop;
   }, [page.id]);

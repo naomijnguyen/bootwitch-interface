@@ -6,6 +6,7 @@ import {SpellbookReader} from "../components/bootwitch/SpellbookReader";
 import type {TerminalOutput} from "../components/bootwitch/types";
 import {documents,searchPages} from "../services/documents";
 import type {FileTreeNode} from "../data/project-manifest";
+import {safeDecode} from "../lib/document-routing";
 import "./style.css";
 const nodes:FileTreeNode[]=[{name:"example-project",type:"folder",children:documents.map(d=>({name:d.path.split("/").at(-1)!,type:"file",documentId:d.id}))}];
 function initial(){const slug=new URLSearchParams(location.search).get("doc");return documents.find(d=>d.slug===slug)?.id||"readme";}
@@ -17,7 +18,7 @@ function App(){
  const page=documents.find(d=>d.id===active)!;
  useEffect(()=>{const onPop=()=>setActive(initial());addEventListener("popstate",onPop);return()=>removeEventListener("popstate",onPop);},[]);
  useEffect(()=>{document.title=page.title+" | Portfolio Workspace";},[page]);
- function open(id:string,hash=""){const d=documents.find(x=>x.id===id||x.slug===id);if(!d)return;history.pushState(null,"","/?doc="+encodeURIComponent(d.slug)+hash);setActive(d.id);setTab("reader");if(hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView());}
+ function open(id:string,hash=""){const d=documents.find(x=>x.id===id||x.slug===id);if(!d)return;history.pushState(null,"","/?doc="+encodeURIComponent(d.slug)+hash);setActive(d.id);setTab("reader");if(hash)requestAnimationFrame(()=>document.getElementById(safeDecode(hash.slice(1)))?.scrollIntoView());}
  function run(raw:string){
   const command=raw.trim();if(!command)return;
   let result:TerminalOutput;
@@ -39,4 +40,14 @@ function App(){
  <section className={"pane "+(tab==="reader"?"active":"")}><SpellbookReader page={page} onSelectDocument={open}/></section>
  </div></main>;
 }
-createRoot(document.getElementById("root")!).render(<React.StrictMode><App/></React.StrictMode>);
+// Last-resort catch for render errors, so a bad document or URL shows a message
+// and a way back instead of unmounting the whole workspace to a blank page.
+class ErrorBoundary extends React.Component<{children: React.ReactNode}, {failed: boolean}> {
+ state = {failed: false};
+ static getDerivedStateFromError() { return {failed: true}; }
+ render() {
+  if (!this.state.failed) return this.props.children;
+  return <main role="alert"><h1>Something went wrong</h1><p>This document could not be displayed. <a href="/">Return to the workspace</a>.</p></main>;
+ }
+}
+createRoot(document.getElementById("root")!).render(<React.StrictMode><ErrorBoundary><App/></ErrorBoundary></React.StrictMode>);
