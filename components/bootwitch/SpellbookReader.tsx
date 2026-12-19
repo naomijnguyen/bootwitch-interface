@@ -90,16 +90,16 @@ export function SpellbookReader({ page, onSelectDocument }: {
             if (!link.href) return <span>{children}</span>;
             // Special case: a linked poster image pointing at a local .mp4 becomes an inline
             // <video> with captions. Poster and captions are expected next to the video.
-            const hasPoster = node?.children.some(child => child.type === "element" && child.tagName === "img");
-            if (hasPoster && link.href.endsWith(".mp4") && link.href.startsWith("/project-assets/")) {
+            const poster = node?.children.find(child => child.type === "element" && child.tagName === "img");
+            if (poster && link.href.endsWith(".mp4") && link.href.startsWith("/project-assets/")) {
               const directory = link.href.slice(0, link.href.lastIndexOf("/"));
-              // Hard-coded transcript path for the Bootwitch demo video; the link only appears if that document exists.
-              const transcript = resolveDocumentLink("assets/demo/TRANSCRIPT.md", "content/projects/devtools-and-workflows/bootwitch/README.md");
+              // Name the video after the poster's alt text, which the document author wrote.
+              const posterAlt = poster.type === "element" ? poster.properties.alt : undefined;
+              const label = typeof posterAlt === "string" && posterAlt ? posterAlt : "Video";
               return <span className="bootwitch-video">
-                <video controls playsInline preload="metadata" poster={`${directory}/poster.png`} aria-label="Bootwitch CLI demonstration" src={link.href}>
+                <video controls playsInline preload="metadata" poster={`${directory}/poster.png`} aria-label={label} src={link.href}>
                   <track default kind="captions" srcLang="en" label="English captions" src={`${directory}/captions.vtt`} />
                 </video>
-                {transcript.documentId ? <a href={transcript.href} onClick={event => { event.preventDefault(); onSelectDocument(transcript.documentId!); }}>Read the demo transcript</a> : null}
               </span>;
             }
             // Links to other documents open in-app. Modifier-clicks (cmd/ctrl/shift/alt)
@@ -116,7 +116,6 @@ export function SpellbookReader({ page, onSelectDocument }: {
             // Only bundled assets are rendered as images; anything else falls back to its alt text.
             if (!link.href || !link.href.startsWith("/project-assets/")) return <span>{alt}</span>;
             return <a className="bootwitch-figure" href={link.href} target="_blank" rel="noopener noreferrer" title="Open full-size image">
-              {/* eslint-disable-next-line next/no-img-element -- Project packet assets are static Worker files, not Next image-loader assets. */}
               <img src={link.href} alt={alt} loading="lazy" decoding="async" />
               <span className="bootwitch-figure-caption">{alt}<ExternalLink size={14} aria-hidden="true" /></span>
             </a>;

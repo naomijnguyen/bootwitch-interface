@@ -10,7 +10,7 @@ type TerminalPanelProps = {
   pages: PortfolioPage[];
   busy: boolean;
   runCommand: (command: string) => void;
-  openPage: (slugOrIndex: string) => void;
+  openPage: (slug: string) => void;
 };
 
 export function TerminalPanel({
@@ -83,8 +83,8 @@ export function TerminalPanel({
           className="mb-4 rounded-sm border border-[color:var(--bootwitch-green-dim)] bg-[color:var(--bootwitch-surface)] p-3 text-zinc-200"
         >
           <div className="mb-3 text-zinc-100">$ {entry.command === "demo" ? "bootwitch init demo-lab --template shell" : entry.command}</div>
-          {entry.lines.map((line) => (
-            <div key={line} className={line.startsWith("✓") ? "text-[color:var(--bootwitch-green)]" : "whitespace-pre-wrap text-zinc-300"}>
+          {entry.lines.map((line, lineIndex) => (
+            <div key={lineIndex} className="whitespace-pre-wrap text-zinc-300">
               {line}
             </div>
           ))}
@@ -113,16 +113,11 @@ export function TerminalPanel({
   }
 }
 
-// Render multi-line text, highlighting prompts (">") and error-looking lines.
-// The chmod typos ("chmdo"/"chomd") are matched on purpose so a mistyped
-// command and its "command not found" reply stand out.
+// Render multi-line text, highlighting prompts (">") and "command not found" replies.
 function renderTerminalText(text: string) {
   return text.split("\n").map((line, index) => {
     const isAccentLine =
-      line.startsWith(">") ||
-      line.includes("chmdo") ||
-      line.includes("chomd") ||
-      line.includes("command not found");
+      line.startsWith(">") || line.includes("command not found");
 
     return (
       <span

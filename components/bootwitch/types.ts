@@ -10,6 +10,3 @@ export type TerminalOutput =
   | { type: "command"; text: string }
   | { type: "list"; title: string; items: PortfolioPage[] }
   | { type: "bootwitch"; command: string; lines: string[] };
-
-// The workspace pane names.
-export type ExplorerPane = "files" | "terminal" | "spellbook";
