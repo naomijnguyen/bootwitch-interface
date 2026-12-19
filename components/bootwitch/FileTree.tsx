@@ -2,6 +2,8 @@ import { ChevronDown, ChevronRight, FileText, Folder } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { FileTreeNode } from "@/services/documents";
 
+// Collapsible sidebar tree of documents. Folders are identified by their
+// slash-joined path (e.g. "example-project/docs"), which doubles as the React key.
 type FileTreeProps = {
   nodes: FileTreeNode[];
   activeDocumentId: string;
@@ -9,8 +11,12 @@ type FileTreeProps = {
 };
 
 export function FileTree({ nodes, activeDocumentId, onSelectDocument }: FileTreeProps) {
+  // Initially expand folders up to three levels deep.
   const defaultOpen = useMemo(() => collectFolderPaths(nodes), [nodes]);
   const [openFolders, setOpenFolders] = useState(() => new Set(defaultOpen.filter(path => path.split("/").length <= 3)));
+  // Always show the ancestors of the open document, even if the user collapsed
+  // them, so the current selection is never hidden. This is merged at render time
+  // and not written into `openFolders`, so the user's own toggles are preserved.
   const activeParents = useMemo(() => findParentFolderPaths(nodes, activeDocumentId), [activeDocumentId, nodes]);
   const visibleOpenFolders = useMemo(() => new Set([...openFolders, ...activeParents]), [activeParents, openFolders]);
 
@@ -30,6 +36,7 @@ export function FileTree({ nodes, activeDocumentId, onSelectDocument }: FileTree
     </div>
   );
 
+  // Recursive renderer. Indentation grows with `depth`.
   function renderNodes(treeNodes: FileTreeNode[], parentPath: string, depth: number) {
     return treeNodes.map((node) => {
       const path = parentPath ? `${parentPath}/${node.name}` : node.name;
@@ -37,6 +44,8 @@ export function FileTree({ nodes, activeDocumentId, onSelectDocument }: FileTree
       const isOpen = visibleOpenFolders.has(path);
       const isSelected = node.documentId === activeDocumentId;
 
+      // External-link leaf: opens in a new tab and has no selection state.
+      // (Below: a file with neither a document nor an href is shown but disabled.)
       if (node.href) return <a key={path} href={node.href} target="_blank" rel="noopener noreferrer" title={path}
         className="flex min-h-9 w-full items-center gap-2 rounded-sm px-2 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-50"
         style={{ paddingLeft: `${0.25 + depth * 0.65}rem` }}>
@@ -90,6 +99,7 @@ export function FileTree({ nodes, activeDocumentId, onSelectDocument }: FileTree
   }
 }
 
+// Every folder path in the tree, depth-first.
 function collectFolderPaths(nodes: FileTreeNode[], parentPath = ""): string[] {
   return nodes.flatMap((node) => {
     const path = parentPath ? `${parentPath}/${node.name}` : node.name;
@@ -98,6 +108,7 @@ function collectFolderPaths(nodes: FileTreeNode[], parentPath = ""): string[] {
   });
 }
 
+// Folder paths from the root down to the node holding `activeDocumentId`, or [] if absent.
 function findParentFolderPaths(nodes: FileTreeNode[], activeDocumentId: string, parents: string[] = [], prefix = ""): string[] {
   for (const item of nodes) {
     const path = prefix ? `${prefix}/${item.name}` : item.name;

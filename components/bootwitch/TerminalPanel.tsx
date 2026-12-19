@@ -3,6 +3,8 @@ import { Play, ChevronRight } from "lucide-react";
 import type { PortfolioPage } from "@/services/documents";
 import type { TerminalOutput } from "./types";
 
+// Presentational terminal: renders the output log and quick-command buttons.
+// Command parsing and state live in the parent (src/main.tsx `run`).
 type TerminalPanelProps = {
   outputs: TerminalOutput[];
   pages: PortfolioPage[];
@@ -19,7 +21,9 @@ export function TerminalPanel({
   openPage,
 }: TerminalPanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Auto-scroll only while the user is at (or near) the bottom, so reading older output isn't interrupted.
   const followOutput = useRef(true);
+  // Changes the demo button label to "Replay demo" after the first run.
   const hasDemo = outputs.some((entry) => entry.type === "bootwitch" && entry.command === "demo");
   useEffect(() => {
     const element = scrollRef.current;
@@ -40,6 +44,7 @@ export function TerminalPanel({
       </div>
       <div ref={scrollRef} role="log" aria-label="Terminal output" aria-live="polite" aria-relevant="additions" className="bootwitch-terminal-output" onScroll={() => {
         const element = scrollRef.current;
+        // Within 48px of the bottom counts as "following".
         if (element) followOutput.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
       }}>
         {outputs.map((entry, index) => renderOutput(entry, index))}
@@ -54,6 +59,8 @@ export function TerminalPanel({
     </div>
   );
 
+  // One renderer per TerminalOutput variant (see ./types.ts). The final return handles "list";
+  // its [n] numbers are each document's 1-based position in the full list, not in the results.
   function renderOutput(entry: TerminalOutput, index: number) {
     if (entry.type === "command") {
       return (
@@ -106,6 +113,9 @@ export function TerminalPanel({
   }
 }
 
+// Render multi-line text, highlighting prompts (">") and error-looking lines.
+// The chmod typos ("chmdo"/"chomd") are matched on purpose so a mistyped
+// command and its "command not found" reply stand out.
 function renderTerminalText(text: string) {
   return text.split("\n").map((line, index) => {
     const isAccentLine =

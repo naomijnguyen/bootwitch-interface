@@ -1,3 +1,10 @@
+// Browser entry point: a three-pane "workspace" (file tree, fake terminal,
+// Markdown reader) over the bundled sample documents. Fully client-side;
+// it does not call the backend API. Panes sit side by side on wide screens,
+// and on narrow screens the tab bar shows one at a time.
+//
+// State model: `active` (the open document id) is mirrored into the URL as
+// `?doc=<slug>`, so documents are linkable and Back/Forward work.
 import React,{useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
 import {FileTree} from "../components/bootwitch/FileTree";
@@ -8,17 +15,26 @@ import {documents,searchPages} from "../services/documents";
 import type {FileTreeNode} from "../data/project-manifest";
 import {safeDecode} from "../lib/document-routing";
 import "./style.css";
+// The sidebar tree: one folder containing every document, labelled with its file name.
 const nodes:FileTreeNode[]=[{name:"example-project",type:"folder",children:documents.map(d=>({name:d.path.split("/").at(-1)!,type:"file",documentId:d.id}))}];
+// Read the open document from the URL, falling back to the README for a missing or unknown slug.
 function initial(){const slug=new URLSearchParams(location.search).get("doc");return documents.find(d=>d.slug===slug)?.id||"readme";}
 function App(){
  const [active,setActive]=useState(initial);
  const [tab,setTab]=useState("reader");
  const [input,setInput]=useState("");
  const [outputs,setOutputs]=useState<TerminalOutput[]>([{type:"line",text:"Example project ready."}]);
+ // `active` always comes from `initial` or `open`, both of which only yield real ids, so the lookup can't miss.
  const page=documents.find(d=>d.id===active)!;
+ // Back/Forward: re-read the document from the URL.
  useEffect(()=>{const onPop=()=>setActive(initial());addEventListener("popstate",onPop);return()=>removeEventListener("popstate",onPop);},[]);
  useEffect(()=>{document.title=page.title+" | Portfolio Workspace";},[page]);
+ // Open a document by id *or* slug (the terminal and links use slugs), push a
+ // history entry, and switch to the reader. With a `#hash`, scroll to that
+ // heading after the next paint, once the new document has rendered.
  function open(id:string,hash=""){const d=documents.find(x=>x.id===id||x.slug===id);if(!d)return;history.pushState(null,"","/?doc="+encodeURIComponent(d.slug)+hash);setActive(d.id);setTab("reader");if(hash)requestAnimationFrame(()=>document.getElementById(safeDecode(hash.slice(1)))?.scrollIntoView());}
+ // The terminal's command dispatcher. Commands are matched against a fixed set;
+ // input is never evaluated or executed. `demo` prints canned output only.
  function run(raw:string){
   const command=raw.trim();if(!command)return;
   let result:TerminalOutput;
@@ -30,8 +46,10 @@ function App(){
   else if(command==="projects")result={type:"list",title:"Documents",items:documents};
   else if(command.startsWith("search "))result={type:"list",title:"Search results",items:searchPages(command.slice(7))};
   else result={type:"line",text:"Unknown command. Try help."};
+  // Append the echoed command and its result, keeping the last 100 entries so the log can't grow unbounded.
   setOutputs(old=>[...old,{type:"command" as const,text:command},result].slice(-100));
  }
+ // Each pane gets `active` from the mobile tab state; CSS uses it only on narrow screens.
  return <main><header><div><h1>Portfolio Workspace</h1><p>Example Project</p></div><span className="status">Local demo</span></header>
  <nav className="mobile-tabs" aria-label="Workspace panes">{["files","terminal","reader"].map(name=><button key={name} aria-pressed={tab===name} onClick={()=>setTab(name)}>{name}</button>)}</nav>
  <div className="workspace">
