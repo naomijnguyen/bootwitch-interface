@@ -1,6 +1,10 @@
 # Bootwitch Interface
 
+[![CI](https://github.com/naomijnguyen/bootwitch-interface/actions/workflows/ci.yml/badge.svg)](https://github.com/naomijnguyen/bootwitch-interface/actions/workflows/ci.yml)
+
 A file explorer, a terminal-style command surface, and a Markdown reader in one workspace.
+
+![The workspace: file tree, terminal after running the demo and a search, and the reader showing the sample README](docs/images/workspace.png)
 
 This is a staged, neutral example derived from Jennifer Naomi Nguyen's Bootwitch portfolio. It starts with the browser-only experience: navigation, keyword search, document links, and a scripted demo. It is not a reconstruction of the original commit history.
 
@@ -21,6 +25,7 @@ Open the local URL printed by Vite. No account, API key, passphrase, Worker, or 
 - `components/bootwitch/TerminalPanel.tsx`: output display and scroll-follow behavior.
 - `components/bootwitch/SpellbookReader.tsx`: Markdown headings, internal links, and media handling.
 - `lib/portfolio-search.ts`: local keyword scoring.
+- `lib/document-links.ts` and `lib/document-routing.ts`: link sanitization, deep links, and safe URL decoding.
 - `src/main.tsx`: the deliberately small browser-only integration.
 
 The selected components retain some media hooks from the full portfolio; the sample exercises document links and SVG images. No private portfolio content or branded artwork is included.
